@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
+using CounterStrikeSharp.API.Modules.Admin;
 using CounterStrikeSharp.API.Modules.Utils;
 
 namespace ReviveSystem.Utils
@@ -20,6 +21,11 @@ namespace ReviveSystem.Utils
         {
             userId = player?.UserId ?? 0;
             return player?.UserId != null && player.IsValid && !player.IsBot && !player.IsHLTV;
+        }
+
+        public static bool HasAnyPermission(CCSPlayerController player, List<string> flags)
+        {
+            return flags.Exists(flag => !string.IsNullOrWhiteSpace(flag) && AdminManager.PlayerHasPermissions(player, flag));
         }
 
         public static bool TryParseButton(string buttonName, out PlayerButtons button)

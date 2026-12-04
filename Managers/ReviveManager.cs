@@ -1,6 +1,5 @@
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
-using CounterStrikeSharp.API.Modules.Admin;
 using CounterStrikeSharp.API.Modules.Memory;
 using CounterStrikeSharp.API.Modules.Memory.DynamicFunctions;
 
@@ -29,20 +28,20 @@ namespace ReviveSystem.Managers
 
         public bool CanRevive(CCSPlayerController player, PlayerInfo targetPlayer)
         {
-            if (!string.IsNullOrEmpty(_config.CanReviveOthersFlag) &&
-                !AdminManager.PlayerHasPermissions(player, _config.CanReviveOthersFlag))
+            if (IsRestricted(_config.CanReviveOthersFlag) &&
+                !PlayerUtils.HasAnyPermission(player, _config.CanReviveOthersFlag))
             {
-                Logger.LogDebug(LogCategory, $"{player.PlayerName} lacks '{_config.CanReviveOthersFlag}' to revive others");
+                Logger.LogDebug(LogCategory, $"{player.PlayerName} lacks any of '{string.Join(", ", _config.CanReviveOthersFlag)}' to revive others");
                 player.PrintToChat($"{_plugin.Localizer["prefix"]} {_plugin.Localizer["NoPermissions"]}");
                 return false;
             }
 
-            if (!string.IsNullOrEmpty(_config.CanBeRevivedFlag))
+            if (IsRestricted(_config.CanBeRevivedFlag))
             {
                 var targetPlayerController = Utilities.GetPlayers().FirstOrDefault(p => p.UserId == targetPlayer.UserId);
-                if (targetPlayerController == null || !AdminManager.PlayerHasPermissions(targetPlayerController, _config.CanBeRevivedFlag))
+                if (targetPlayerController == null || !PlayerUtils.HasAnyPermission(targetPlayerController, _config.CanBeRevivedFlag))
                 {
-                    Logger.LogDebug(LogCategory, $"{targetPlayer.Name} lacks '{_config.CanBeRevivedFlag}' or is not connected, cannot be revived");
+                    Logger.LogDebug(LogCategory, $"{targetPlayer.Name} lacks any of '{string.Join(", ", _config.CanBeRevivedFlag)}' or is not connected, cannot be revived");
                     player.PrintToChat($"{_plugin.Localizer["prefix"]} {string.Format(_plugin.Localizer["TargetNoPermissions"], targetPlayer.Name)}");
                     return false;
                 }
@@ -54,6 +53,11 @@ namespace ReviveSystem.Managers
             }
 
             return true;
+        }
+
+        private static bool IsRestricted(List<string> flags)
+        {
+            return !flags.TrueForAll(string.IsNullOrWhiteSpace);
         }
 
         public void RespawnPlayer(CCSPlayerController caller, PlayerInfo targetPlayerInfo)

@@ -27,8 +27,8 @@ The configuration file (`ReviveSystem.json`) will be auto-generated after the fi
 | `Revive.HoldTime` | Time (in seconds) a player must hold the revive key to complete the revive. | **`15`** |
 | `Revive.Range` | Maximum distance between the reviver and the corpse to allow reviving. | **`100.0`** |
 | `Revive.MaxPerRound` | Maximum number of revives a player can perform per round. | **`1`** |
-| `Permissions.CanReviveOthersFlag` | Permission needed for a player to revive others. Leave empty to allow all players. | **`@css/vip`** |
-| `Permissions.CanBeRevivedFlag` | Permission needed to revive a player. Leave empty to allow reviving any dead teammate. | **`empty`** |
+| `Permissions.CanReviveOthersFlag` | Permissions that let a player revive others; having any one of them is enough. Leave empty to allow all players. | **`["@css/vip", "@css/vipplus"]`** |
+| `Permissions.CanBeRevivedFlag` | Permissions a dead player needs to be revived; having any one of them is enough. Leave empty to allow reviving any dead teammate. | **`[]`** |
 | `EnableDebug` | Prints detailed debug logs to the server console. | **`false`** |
 
 ```json
@@ -40,8 +40,8 @@ The configuration file (`ReviveSystem.json`) will be auto-generated after the fi
     "MaxPerRound": 1
   },
   "Permissions": {
-    "CanReviveOthersFlag": "@css/vip",
-    "CanBeRevivedFlag": ""
+    "CanReviveOthersFlag": ["@css/vip", "@css/vipplus"],
+    "CanBeRevivedFlag": []
   },
   "EnableDebug": false,
   "ConfigVersion": 1
