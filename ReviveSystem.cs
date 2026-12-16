@@ -108,12 +108,11 @@ namespace ReviveSystem
 
         private void ProcessReviveAction(CCSPlayerController player, Models.PlayerInfo playerInfo)
         {
-            var targetPlayerEntity = Utilities.GetPlayers().FirstOrDefault(p =>
-                PlayerManager.PlayersInfo.Values.Any(t => t.UserId == p.UserId && t.DiePosition.HasValue));
+            var targetPlayer = FindTeammateCorpseInRange(player);
 
-            if (targetPlayerEntity == null || targetPlayerEntity.TeamNum != player.TeamNum)
+            if (targetPlayer == null)
             {
-                HandleInvalidTarget(player, playerInfo, targetPlayerEntity);
+                HandleInvalidTarget(player, playerInfo);
                 return;
             }
 
@@ -128,10 +127,54 @@ namespace ReviveSystem
                 playerInfo.UseStartTime = DateTime.Now;
             }
 
-            ProcessReviveProgress(player, playerInfo);
+            HandleReviveProgress(player, playerInfo, targetPlayer);
         }
 
-        private void HandleInvalidTarget(CCSPlayerController player, Models.PlayerInfo playerInfo, CCSPlayerController? targetPlayerEntity)
+        private Models.PlayerInfo? FindTeammateCorpseInRange(CCSPlayerController player)
+        {
+            foreach (var targetPlayer in PlayerManager.PlayersInfo.Values)
+            {
+                if (IsCorpseInRange(player, targetPlayer) && IsOnSameTeam(player, targetPlayer))
+                {
+                    return targetPlayer;
+                }
+            }
+
+            return null;
+        }
+
+        private bool IsEnemyCorpseInRange(CCSPlayerController player)
+        {
+            foreach (var targetPlayer in PlayerManager.PlayersInfo.Values)
+            {
+                if (IsCorpseInRange(player, targetPlayer) && !IsOnSameTeam(player, targetPlayer))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private bool IsCorpseInRange(CCSPlayerController player, Models.PlayerInfo targetPlayer)
+        {
+            return targetPlayer.DiePosition.HasValue &&
+                player.PlayerPawn?.Value != null &&
+                DistanceUtils.CalculateDistance(player.PlayerPawn.Value.AbsOrigin, targetPlayer.DiePosition.Value.Position) <= Config.Revive.Range;
+        }
+
+        private static bool IsOnSameTeam(CCSPlayerController player, Models.PlayerInfo targetPlayer)
+        {
+            if (!targetPlayer.UserId.HasValue)
+            {
+                return false;
+            }
+
+            var targetController = Utilities.GetPlayerFromUserid(targetPlayer.UserId.Value);
+            return targetController != null && targetController.IsValid && targetController.TeamNum == player.TeamNum;
+        }
+
+        private void HandleInvalidTarget(CCSPlayerController player, Models.PlayerInfo playerInfo)
         {
             var currentTime = DateTime.Now;
             var cooldownTime = TimeSpan.FromSeconds(1);
@@ -139,7 +182,7 @@ namespace ReviveSystem
             if (!playerInfo.LastReviveLimitMessageTime.HasValue ||
                 (currentTime - playerInfo.LastReviveLimitMessageTime.Value) >= cooldownTime)
             {
-                if (targetPlayerEntity != null)
+                if (IsEnemyCorpseInRange(player))
                 {
                     player.PrintToChat($"{Localizer["prefix"]} {Localizer["DifferentTeam"]}");
                 }
@@ -160,20 +203,6 @@ namespace ReviveSystem
                 playerInfo.LastReviveLimitMessageTime = currentTime;
             }
             playerInfo.UseStartTime = null;
-        }
-
-        private void ProcessReviveProgress(CCSPlayerController player, Models.PlayerInfo playerInfo)
-        {
-            foreach (var targetPlayer in PlayerManager.PlayersInfo.Values)
-            {
-                if (targetPlayer.DiePosition.HasValue &&
-                    player.PlayerPawn?.Value != null &&
-                    DistanceUtils.CalculateDistance(player.PlayerPawn.Value.AbsOrigin, targetPlayer.DiePosition.Value.Position) <= Config.Revive.Range)
-                {
-                    HandleReviveProgress(player, playerInfo, targetPlayer);
-                    break;
-                }
-            }
         }
 
         private void HandleReviveProgress(CCSPlayerController player, Models.PlayerInfo playerInfo, Models.PlayerInfo targetPlayer)
@@ -219,13 +248,7 @@ namespace ReviveSystem
         {
             if (playerInfo.UseStartTime.HasValue)
             {
-                bool hasValidTarget = PlayerManager.PlayersInfo.Values.Any(targetPlayer =>
-                    targetPlayer.DiePosition.HasValue &&
-                    player.PlayerPawn?.Value != null &&
-                    DistanceUtils.CalculateDistance(player.PlayerPawn.Value.AbsOrigin, targetPlayer.DiePosition.Value.Position) <= Config.Revive.Range
-                );
-
-                if (hasValidTarget)
+                if (FindTeammateCorpseInRange(player) != null)
                 {
                     player.PrintToChat($"{Localizer["prefix"]} {Localizer["ReviveCancelled"]}");
                 }
