@@ -15,5 +15,5 @@ public sealed class BaseConfig : BasePluginConfig
     public bool EnableDebug { get; set; } = false;
 
     [JsonPropertyName("ConfigVersion")]
-    public override int Version { get; set; } = 1;
+    public override int Version { get; set; } = 2;
 }

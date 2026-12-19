@@ -15,4 +15,7 @@ public sealed class ReviveConfig
 
     [JsonPropertyName("MaxPerRound")]
     public int MaxPerRound { get; set; } = 1;
+
+    [JsonPropertyName("SoundRange")]
+    public float SoundRange { get; set; } = 0.0f;
 }

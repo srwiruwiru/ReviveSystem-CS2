@@ -79,8 +79,6 @@ namespace ReviveSystem.Services
                 }
                 radius += 10;
             }, TimerFlags.REPEAT);
-
-            SoundService.PlaySoundOnPlayer(player, "sounds/tools/sfm/beep.vsnd_c");
         }
 
         private static (int, CBeam?) DrawLaserBetween(Vector startPos, Vector endPos, Color color, float life, float width)

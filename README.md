@@ -27,6 +27,7 @@ The configuration file (`ReviveSystem.json`) will be auto-generated after the fi
 | `Revive.HoldTime` | Time (in seconds) a player must hold the revive key to complete the revive. | **`15`** |
 | `Revive.Range` | Maximum distance between the reviver and the corpse to allow reviving. | **`100.0`** |
 | `Revive.MaxPerRound` | Maximum number of revives a player can perform per round. | **`1`** |
+| `Revive.SoundRange` | Distance within which alive players of both teams hear that someone is reviving. `0` means only the reviver hears it. | **`0.0`** |
 | `Permissions.CanReviveOthersFlag` | Permissions that let a player revive others; having any one of them is enough. Leave empty to allow all players. | **`["@css/vip", "@css/vipplus"]`** |
 | `Permissions.CanBeRevivedFlag` | Permissions a dead player needs to be revived; having any one of them is enough. Leave empty to allow reviving any dead teammate. | **`[]`** |
 | `EnableDebug` | Prints detailed debug logs to the server console. | **`false`** |
@@ -37,14 +38,15 @@ The configuration file (`ReviveSystem.json`) will be auto-generated after the fi
     "Button": "Use",
     "HoldTime": 15,
     "Range": 100.0,
-    "MaxPerRound": 1
+    "MaxPerRound": 1,
+    "SoundRange": 0.0
   },
   "Permissions": {
     "CanReviveOthersFlag": ["@css/vip", "@css/vipplus"],
     "CanBeRevivedFlag": []
   },
   "EnableDebug": false,
-  "ConfigVersion": 1
+  "ConfigVersion": 2
 }
 ```
 

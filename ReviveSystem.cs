@@ -22,6 +22,7 @@ namespace ReviveSystem
         private readonly Dictionary<int, DateTime> LastUpdateTimes = new();
         private const string LogCategory = "Core";
         private const PlayerButtons DefaultReviveButton = PlayerButtons.Use;
+        private const string ReviveSoundEvent = "HealthShot.Pickup";
         private ReviveManager? _reviveManager;
         private bool _isReviveTickStopped;
 
@@ -213,6 +214,7 @@ namespace ReviveSystem
                 (DateTime.Now - lastBeaconTime).TotalMilliseconds >= 1000)
             {
                 BeaconService.DrawBeaconOnPlayer(player, this);
+                SoundService.PlaySoundAroundPlayer(player, ReviveSoundEvent, Config.Revive.SoundRange);
                 LastBeaconTimes[playerId] = DateTime.Now;
             }
 
