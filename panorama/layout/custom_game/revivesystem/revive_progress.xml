@@ -1,0 +1,21 @@
+<root>
+	<styles>
+		<include src="s2r://panorama/styles/csgostyles.vcss_c" />
+		<include src="s2r://panorama/styles/custom_game/revivesystem/revive_progress.vcss_c" />
+	</styles>
+	<Panel class="rvs-root">
+		<Panel id="rvs-progress" class="rvs-progress">
+			<Panel class="rvs-bg" />
+			<Panel class="rvs-bar" />
+			<Panel class="rvs-content">
+				<Panel class="rvs-line">
+					<Label class="rvs-title stratum-bold-tf" text="{s:title}" />
+					<Label class="rvs-percentage stratum-bold-tf" text="{s:percentage}" />
+				</Panel>
+				<Panel class="rvs-meter">
+					<Panel class="rvs-meter-fill" />
+				</Panel>
+			</Panel>
+		</Panel>
+	</Panel>
+</root>

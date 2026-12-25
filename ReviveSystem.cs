@@ -6,7 +6,9 @@ using static CounterStrikeSharp.API.Core.Listeners;
 using ReviveSystem.Utils;
 using ReviveSystem.Configs;
 using ReviveSystem.Managers;
+using ReviveSystem.Models;
 using ReviveSystem.Services;
+using ReviveSystem.Services.ReviveProgress;
 
 namespace ReviveSystem
 {
@@ -24,6 +26,7 @@ namespace ReviveSystem
         private const PlayerButtons DefaultReviveButton = PlayerButtons.Use;
         private const string ReviveSoundEvent = "HealthShot.Pickup";
         private ReviveManager? _reviveManager;
+        private ReviveProgressService? _reviveProgress;
         private bool _isReviveTickStopped;
 
         public required BaseConfig Config { get; set; }
@@ -31,6 +34,8 @@ namespace ReviveSystem
 
         public override void Load(bool hotReload)
         {
+            _reviveProgress = new ReviveProgressService(Localizer, ResolveProgressDisplay(Config.Revive.ProgressDisplay));
+            RegisterListener<OnMapStart>(OnMapStart);
             RegisterListener<OnTick>(OnTick);
         }
 
@@ -54,6 +59,23 @@ namespace ReviveSystem
             return DefaultReviveButton;
         }
 
+        private static ReviveProgressDisplay ResolveProgressDisplay(string displayName)
+        {
+            if (Enum.TryParse<ReviveProgressDisplay>(displayName, ignoreCase: true, out var display) && Enum.IsDefined(display))
+            {
+                return display;
+            }
+
+            Utils.Logger.LogWarning(LogCategory, $"Unknown Revive.ProgressDisplay '{displayName}', falling back to '{ReviveProgressDisplay.CenterHtml}'");
+            return ReviveProgressDisplay.CenterHtml;
+        }
+
+        // NOTE: The panel entity dies with the map
+        private void OnMapStart(string mapName)
+        {
+            _reviveProgress?.ForgetLayout();
+        }
+
         private void OnTick()
         {
             if (_isReviveTickStopped)
@@ -64,6 +86,7 @@ namespace ReviveSystem
             try
             {
                 UpdateRevivingPlayers();
+                _reviveProgress?.CloseExpired();
             }
             catch (Exception exception)
             {
@@ -75,6 +98,7 @@ namespace ReviveSystem
         {
             _isReviveTickStopped = true;
             Utils.Logger.LogError(LogCategory, $"Revive tick failed and is stopped until the plugin is reloaded: {exception}");
+            _reviveProgress?.Remove();
             // NOTE: Deferred because unhooking from inside a running hook invalidates the engine's callback list
             Server.NextFrame(() => RemoveListener<OnTick>(OnTick));
         }
@@ -222,7 +246,7 @@ namespace ReviveSystem
             if (!LastUpdateTimes.TryGetValue(playerId, out var lastUpdateTime) ||
                 (DateTime.Now - lastUpdateTime).TotalMilliseconds >= 40)
             {
-                ShowReviveProgress(player, targetPlayer, pressDuration);
+                _reviveProgress?.Show(player, targetPlayer.Name, pressDuration / Config.Revive.HoldTime);
                 LastUpdateTimes[playerId] = DateTime.Now;
             }
 
@@ -233,17 +257,6 @@ namespace ReviveSystem
                 playerInfo.UseStartTime = null;
                 playerInfo.ReviveCount++;
             }
-        }
-
-        private void ShowReviveProgress(CCSPlayerController player, Models.PlayerInfo targetPlayer, double pressDuration)
-        {
-            var progressBarLength = 20;
-            var filledLength = (int)(progressBarLength * (pressDuration / Config.Revive.HoldTime));
-            var emptyLength = progressBarLength - filledLength;
-            var progressBar = new string('▌', filledLength) + new string('░', emptyLength);
-            var percentage = (int)((pressDuration / Config.Revive.HoldTime) * 100);
-
-            player.PrintToCenterHtml($"{string.Format(Localizer["Reviving"], targetPlayer.Name)} 『{progressBar}』 {percentage}%");
         }
 
         private void HandleReviveCancellation(CCSPlayerController player, Models.PlayerInfo playerInfo)
@@ -262,6 +275,8 @@ namespace ReviveSystem
         public override void Unload(bool hotReload)
         {
             RemoveListener<OnTick>(OnTick);
+            RemoveListener<OnMapStart>(OnMapStart);
+            _reviveProgress?.Remove();
         }
     }
 }

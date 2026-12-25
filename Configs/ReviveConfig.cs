@@ -18,4 +18,7 @@ public sealed class ReviveConfig
 
     [JsonPropertyName("SoundRange")]
     public float SoundRange { get; set; } = 0.0f;
+
+    [JsonPropertyName("ProgressDisplay")]
+    public string ProgressDisplay { get; set; } = "CenterHtml";
 }

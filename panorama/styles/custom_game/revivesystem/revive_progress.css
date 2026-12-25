@@ -1,0 +1,124 @@
+.rvs-root
+{
+	width: 100%;
+	height: 100%;
+	overflow: noclip;
+	z-index: 99999;
+}
+
+.rvs-progress
+{
+	width: 340px;
+	height: fit-children;
+	horizontal-align: center;
+	vertical-align: bottom;
+	margin-bottom: 285px;
+	border-radius: 4px;
+	opacity: 0;
+	transition-property: opacity;
+	transition-duration: 0.15s;
+	transition-timing-function: ease-out;
+}
+
+.rvs-progress.is-open { opacity: 1; }
+
+.rvs-bg
+{
+	width: 100%;
+	height: 100%;
+	background-color: gradient( linear, 0% 0%, 0% 100%, from( #05101FD9 ), to( #020914E0 ) );
+	border: 1px solid #1C3E6099;
+	border-radius: 4px;
+	world-blur: gaussian(2, 2, 2);
+	z-index: 0;
+}
+
+.rvs-bar
+{
+	width: 4px;
+	height: 100%;
+	horizontal-align: left;
+	background-color: #0D78F2;
+	z-index: 5;
+}
+
+.rvs-content
+{
+	width: 100%;
+	height: fit-children;
+	flow-children: down;
+	padding: 12px 16px 13px 20px;
+	z-index: 2;
+}
+
+.rvs-line
+{
+	width: 100%;
+	height: fit-children;
+	flow-children: right;
+}
+
+.rvs-title
+{
+	width: fill-parent-flow(1.0);
+	vertical-align: center;
+	font-size: 16px;
+	letter-spacing: 1px;
+	color: #EAF2FA;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.rvs-percentage
+{
+	margin-left: 10px;
+	vertical-align: center;
+	font-size: 16px;
+	letter-spacing: 1px;
+	color: #4FB6FF;
+	white-space: nowrap;
+}
+
+.rvs-meter
+{
+	width: 100%;
+	height: 4px;
+	margin-top: 7px;
+	background-color: #061627;
+	border-radius: 2px;
+	overflow: clip clip;
+}
+
+.rvs-meter-fill
+{
+	width: 100%;
+	height: 100%;
+	background-color: #0D78F2;
+	border-radius: 2px;
+	clip: rect( 0%, 0%, 100%, 0% );
+	transition-property: clip;
+	transition-duration: 0.3s;
+	transition-timing-function: linear;
+}
+
+.rvs-fill-0 .rvs-meter-fill { clip: rect( 0%, 0%, 100%, 0% ); }
+.rvs-fill-1 .rvs-meter-fill { clip: rect( 0%, 5%, 100%, 0% ); }
+.rvs-fill-2 .rvs-meter-fill { clip: rect( 0%, 10%, 100%, 0% ); }
+.rvs-fill-3 .rvs-meter-fill { clip: rect( 0%, 15%, 100%, 0% ); }
+.rvs-fill-4 .rvs-meter-fill { clip: rect( 0%, 20%, 100%, 0% ); }
+.rvs-fill-5 .rvs-meter-fill { clip: rect( 0%, 25%, 100%, 0% ); }
+.rvs-fill-6 .rvs-meter-fill { clip: rect( 0%, 30%, 100%, 0% ); }
+.rvs-fill-7 .rvs-meter-fill { clip: rect( 0%, 35%, 100%, 0% ); }
+.rvs-fill-8 .rvs-meter-fill { clip: rect( 0%, 40%, 100%, 0% ); }
+.rvs-fill-9 .rvs-meter-fill { clip: rect( 0%, 45%, 100%, 0% ); }
+.rvs-fill-10 .rvs-meter-fill { clip: rect( 0%, 50%, 100%, 0% ); }
+.rvs-fill-11 .rvs-meter-fill { clip: rect( 0%, 55%, 100%, 0% ); }
+.rvs-fill-12 .rvs-meter-fill { clip: rect( 0%, 60%, 100%, 0% ); }
+.rvs-fill-13 .rvs-meter-fill { clip: rect( 0%, 65%, 100%, 0% ); }
+.rvs-fill-14 .rvs-meter-fill { clip: rect( 0%, 70%, 100%, 0% ); }
+.rvs-fill-15 .rvs-meter-fill { clip: rect( 0%, 75%, 100%, 0% ); }
+.rvs-fill-16 .rvs-meter-fill { clip: rect( 0%, 80%, 100%, 0% ); }
+.rvs-fill-17 .rvs-meter-fill { clip: rect( 0%, 85%, 100%, 0% ); }
+.rvs-fill-18 .rvs-meter-fill { clip: rect( 0%, 90%, 100%, 0% ); }
+.rvs-fill-19 .rvs-meter-fill { clip: rect( 0%, 95%, 100%, 0% ); }
+.rvs-fill-20 .rvs-meter-fill { clip: rect( 0%, 100%, 100%, 0% ); }

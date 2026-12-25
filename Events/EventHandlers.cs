@@ -69,6 +69,11 @@ namespace ReviveSystem
         [GameEventHandler]
         public HookResult OnPlayerDisconnect(EventPlayerDisconnect @event, GameEventInfo info)
         {
+            if (@event.Userid is { IsValid: true } player)
+            {
+                _reviveProgress?.Close(player.Slot);
+            }
+
             if (@event.Userid?.UserId is int userId)
             {
                 PlayerManager.StopTrackingPlayer(userId);
